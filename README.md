@@ -247,7 +247,6 @@ Se agregaron los paquetes `djangorestframework` y
 
 **Integrantes:**
 - Jerson Concha
-- [Nombre del compañero, si corresponde]
 
 ## 2. Configuración del administrador y usuarios
 

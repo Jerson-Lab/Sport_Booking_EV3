@@ -2,9 +2,11 @@ from django.contrib import admin
 
 from.models import Disciplina, Cancha, Perfil
 
-admin.site.site_header = "Panel de control - SportBooking"
-admin.site.site_title = "SportBooking Admin"
-admin.site.index_title = "Gestion de recursos y servicios deportivos"
+
+admin.site.site_header = "Administración de SportBooking"
+admin.site.site_title = "SportBooking | Administración"
+admin.site.index_title = "Bienvenido al panel de gestión de SportBooking"
+
 
 @admin.register (Disciplina)
 class DisciplinaAdmin(admin.ModelAdmin):

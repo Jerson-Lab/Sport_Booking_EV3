@@ -231,3 +231,52 @@ El uso de ChatGPT me ayudó a resolver dudas durante el desarrollo de SportBooki
 Además de consultar información, fui realizando pruebas en Visual Studio Code para comprobar que las funcionalidades trabajaran correctamente. En varias ocasiones tuve que revisar errores de sintaxis, ajustar algunas líneas de código y repetir las pruebas hasta obtener el resultado esperado.
 
 En general, esta herramienta fue un apoyo para entender mejor algunos conceptos y avanzar en el desarrollo del proyecto, complementando lo aprendido en clases y la práctica que fui adquiriendo durante la programación.
+
+---
+
+# Evaluación Sumativa 4 – API REST y Autenticación JWT
+
+## 1. Descripción de las mejoras
+
+Esta evaluación continúa el desarrollo de SportBooking,
+incorporando una API REST mediante Django REST Framework
+y autenticación mediante JWT.
+
+## 2. Configuración del administrador y usuarios
+
+El panel de administración está configurado en español
+y cuenta con una bienvenida personalizada.
+
+Se configuró un superusuario para gestionar los modelos
+y un grupo llamado "Clientes" con permisos limitados
+de consulta sobre canchas y disciplinas.
+
+Para reproducir esta configuración:
+
+1. Ejecutar `python manage.py migrate`.
+2. Crear un superusuario con `python manage.py createsuperuser`.
+3. Acceder a `/admin/`.
+4. Crear el grupo "Clientes".
+5. Asignarle los permisos `view_cancha` y `view_disciplina`.
+6. Crear un usuario sin privilegios de superusuario
+   y asignarlo al grupo.
+
+## 3. Serializadores
+
+Pendiente de implementar.
+
+## 4. API REST y operaciones CRUD
+
+Pendiente de implementar.
+
+## 5. Autenticación JWT
+
+Pendiente de implementar y comprobar.
+
+## 6. Consumo de la API desde el Frontend
+
+Pendiente de implementar.
+
+## 7. Pruebas y evidencias
+
+Pendiente de completar.

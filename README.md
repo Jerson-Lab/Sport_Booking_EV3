@@ -267,7 +267,42 @@ Pendiente de implementar.
 
 ## 4. API REST y operaciones CRUD
 
-Pendiente de implementar.
+
+## 4. API REST con Django REST Framework
+
+Se implementaron ViewSets para administrar las entidades
+Cancha y Disciplina mediante sus respectivos serializadores.
+
+### Endpoints
+
+| Método | Endpoint | Operación |
+|---|---|---|
+| GET | /api/canchas/ | Listar canchas |
+| POST | /api/canchas/ | Crear cancha |
+| GET | /api/canchas/id/ | Consultar cancha |
+| PUT | /api/canchas/id/ | Actualizar cancha |
+| PATCH | /api/canchas/id/ | Actualizar parcialmente |
+| DELETE | /api/canchas/id/ | Dar de baja cancha |
+| GET | /api/disciplinas/ | Listar disciplinas |
+| POST | /api/token/ | Obtener tokens JWT |
+| POST | /api/token/refresh/ | Renovar token |
+
+### Archivos implementados
+
+- reservas/serializers.py
+- reservas/api_views.py
+- reservas/api_urls.py
+- sportbooking/urls.py
+
+### Pruebas
+
+Se verificaron las operaciones GET, POST, PUT, PATCH
+y DELETE mediante la API de Django REST Framework
+o Postman.
+
+La eliminación de canchas utiliza baja lógica mediante
+el campo activa.
+
 
 ## 5. Autenticación JWT
 

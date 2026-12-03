@@ -1,0 +1,125 @@
+
+{% extends "base.html" %}
+
+{% block contenido %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Panel de consumo de API</h1>
+        <p class="text-muted mb-0">
+            Listado de canchas obtenido desde Django REST Framework.
+        </p>
+    </div>
+
+    <button id="btn-recargar" type="button" class="btn btn-primary">
+        Actualizar listado
+    </button>
+</div>
+
+<div id="mensaje-api" class="alert alert-info" role="status">
+    Cargando canchas desde la API...
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+
+            <table class="table table-striped table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Código</th>
+                        <th>Cancha</th>
+                        <th>Disciplina</th>
+                        <th>Tarifa por hora</th>
+                        <th>Capacidad</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tabla-canchas">
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+</div>
+
+<script>
+
+async function cargarCanchas() {
+
+    const mensaje = document.getElementById("mensaje-api");
+    const tabla = document.getElementById("tabla-canchas");
+
+    mensaje.className = "alert alert-info";
+    mensaje.textContent = "Consultando la API...";
+    tabla.innerHTML = "";
+
+    try {
+
+        const respuesta = await fetch("{% url 'api-cancha-list' %}");
+
+        if (!respuesta.ok) {
+            throw new Error(`Error HTTP: ${respuesta.status}`);
+        }
+
+        const canchas = await respuesta.json();
+
+        if (canchas.length === 0) {
+            mensaje.className = "alert alert-warning";
+            mensaje.textContent = "No hay canchas activas para mostrar.";
+            return;
+        }
+
+        canchas.forEach((cancha) => {
+
+            const fila = document.createElement("tr");
+
+            const datos = [
+                cancha.codigo,
+                cancha.nombre,
+                cancha.disciplina_nombre,
+                `$${Number(cancha.tarifa_hora).toLocaleString("es-CL")}`,
+                cancha.capacidad,
+                cancha.estado
+            ];
+
+            datos.forEach((valor) => {
+
+                const celda = document.createElement("td");
+                celda.textContent = valor ?? "";
+                fila.appendChild(celda);
+
+            });
+
+            tabla.appendChild(fila);
+
+        });
+
+        mensaje.className = "alert alert-success";
+        mensaje.textContent = `Se cargaron ${canchas.length} canchas desde la API.`;
+
+    } catch (error) {
+
+        mensaje.className = "alert alert-danger";
+        mensaje.textContent = "No se pudieron cargar las canchas. Verifica que el servidor esté funcionando.";
+
+        console.error("Error al consultar la API:", error);
+
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    cargarCanchas();
+
+    document.getElementById("btn-recargar").addEventListener(
+        "click",
+        cargarCanchas
+    );
+
+});
+
+</script>
+
+{% endblock %}

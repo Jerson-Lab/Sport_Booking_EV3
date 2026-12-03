@@ -2,7 +2,7 @@ from django.urls import path
 from . import views
 
 from django.contrib.auth.views import LoginView, LogoutView
-
+from django.views.generic import TemplateView
 
 urlpatterns = [
     path("", views.catalogo, 
@@ -84,5 +84,10 @@ urlpatterns = [
         views.registrar_usuario,
         name="registro"
     ),
+    path(
+        "panel-api/", 
+        TemplateView.as_view(template_name="reservas/panel_api.html"), 
+         name="panel_api"
+         ),
 
 ]

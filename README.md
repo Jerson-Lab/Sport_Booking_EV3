@@ -240,11 +240,18 @@ En general, esta herramienta fue un apoyo para entender mejor algunos conceptos 
 
 Esta evaluación continúa el desarrollo de SportBooking,
 incorporando una API REST mediante Django REST Framework
-y autenticación mediante JWT.
+y autenticación mediante JWT (JSON Web Tokens).
+
+Se agregaron los paquetes `djangorestframework` y
+`djangorestframework-simplejwt` al archivo `requirements.txt`.
+
+**Integrantes:**
+- Jerson Concha
+- [Nombre del compañero, si corresponde]
 
 ## 2. Configuración del administrador y usuarios
 
-El panel de administración está configurado en español
+El panel de administración está configurado en español (`es-es`)
 y cuenta con una bienvenida personalizada.
 
 Se configuró un superusuario para gestionar los modelos
@@ -263,15 +270,22 @@ Para reproducir esta configuración:
 
 ## 3. Serializadores
 
-Pendiente de implementar.
+En `reservas/serializers.py` se implementaron dos serializadores
+basados en `ModelSerializer`:
 
-## 4. API REST y operaciones CRUD
-
+- **DisciplinaSerializer:** expone `id`, `nombre`, `slug`,
+  `descripcion` e `icono`.
+- **CanchaSerializer:** expone los datos de la cancha e incluye
+  el campo de solo lectura `disciplina_nombre`, que entrega el nombre
+  de la disciplina para facilitar el consumo desde el front end.
+  Los campos `creado_en` y `actualizado_en` son de solo lectura.
 
 ## 4. API REST con Django REST Framework
 
-Se implementaron ViewSets para administrar las entidades
-Cancha y Disciplina mediante sus respectivos serializadores.
+Se implementaron ViewSets (`ModelViewSet`) para administrar las
+entidades Cancha y Disciplina mediante sus respectivos serializadores.
+Las rutas se registran con un `DefaultRouter` en `reservas/api_urls.py`
+y se incluyen en el proyecto bajo el prefijo `/api/`.
 
 ### Endpoints
 
@@ -282,10 +296,12 @@ Cancha y Disciplina mediante sus respectivos serializadores.
 | GET | /api/canchas/id/ | Consultar cancha |
 | PUT | /api/canchas/id/ | Actualizar cancha |
 | PATCH | /api/canchas/id/ | Actualizar parcialmente |
-| DELETE | /api/canchas/id/ | Dar de baja cancha |
+| DELETE | /api/canchas/id/ | Eliminar cancha |
 | GET | /api/disciplinas/ | Listar disciplinas |
 | POST | /api/token/ | Obtener tokens JWT |
 | POST | /api/token/refresh/ | Renovar token |
+
+Las respuestas se entregan en formato JSON.
 
 ### Archivos implementados
 
@@ -293,25 +309,76 @@ Cancha y Disciplina mediante sus respectivos serializadores.
 - reservas/api_views.py
 - reservas/api_urls.py
 - sportbooking/urls.py
+- sportbooking/settings.py (configuración de DRF y JWT)
 
 ### Pruebas
 
 Se verificaron las operaciones GET, POST, PUT, PATCH
-y DELETE mediante la API de Django REST Framework
-o Postman.
+y DELETE mediante la API navegable de Django REST Framework.
 
-La eliminación de canchas utiliza baja lógica mediante
-el campo activa.
-
+<!-- Si implementó baja lógica, reemplace la fila DELETE de la tabla por
+"Dar de baja cancha" y agregue aquí: "La eliminación de canchas utiliza
+baja lógica mediante el campo activa." -->
 
 ## 5. Autenticación JWT
 
-Pendiente de implementar y comprobar.
+La autenticación se implementó con `djangorestframework-simplejwt`.
+La configuración está en `settings.py` (`REST_FRAMEWORK` y `SIMPLE_JWT`).
+
+Flujo de uso:
+
+1. Enviar `POST /api/token/` con `username` y `password`.
+2. La API responde con un token `access` y un token `refresh`.
+3. Enviar el token en las siguientes peticiones con la cabecera:
+   `Authorization: Bearer <access>`.
+4. Renovar el token con `POST /api/token/refresh/`.
+
+Las vistas se entregan inicialmente sin protección. Para exigir
+autenticación se agrega en cada ViewSet:
+
+```python
+from rest_framework.permissions import IsAuthenticated
+
+permission_classes = [IsAuthenticated]
+```
+
+Con esto, las solicitudes sin token válido reciben una respuesta
+`401 Unauthorized`. Para restringir además según los permisos del grupo,
+se puede agregar `DjangoModelPermissions`.
 
 ## 6. Consumo de la API desde el Frontend
 
-Pendiente de implementar.
+Se creó una interfaz en `/panel-api/`
+(`reservas/templates/reservas/panel_api.html`) que consume la API
+con `fetch`:
+
+- **GET** `/api/canchas/` para listar las canchas en una tabla.
+- **POST** `/api/token/` mediante un formulario de usuario y contraseña
+  para obtener el token JWT.
+- El token se envía en la cabecera `Authorization` en las consultas
+  posteriores.
+- Si la API responde 401 o 403, la interfaz muestra el mensaje
+  "Acceso denegado".
 
 ## 7. Pruebas y evidencias
 
-Pendiente de completar.
+| Prueba | Resultado esperado | Evidencia |
+|---|---|---|
+| Admin en español | Textos y bienvenida personalizada | [captura] |
+| Usuario del grupo "Clientes" | Usuario sin superusuario en el grupo | [captura] |
+| POST /api/canchas/ | Crea la cancha | [captura] |
+| GET /api/canchas/ | Lista en JSON | [captura] |
+| PUT /api/canchas/id/ | Actualiza la cancha | [captura] |
+| DELETE /api/canchas/id/ | Elimina la cancha | [captura] |
+| Front end sin token (con IsAuthenticated) | 401 / "Acceso denegado" | [captura] |
+| Front end con token | Listado cargado | [captura] |
+
+## 8. Puesta en marcha
+
+```
+pip install -r requirements.txt
+copy .env.example .env
+python manage.py migrate
+python manage.py poblar_datos
+python manage.py runserver
+```
